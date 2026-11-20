@@ -4,9 +4,9 @@
 
 **三档灰，两片翼，一折线。**
 
-<a href="https://xhugoliu.github.io/CrAnE/"><img src="assets/CrAnE-construction.gif" width="512" height="512" alt="CrAnE 构造动画：网格与坐标渐入，两片翼面和折线依次成形，辅助标记随后退场。点击打开 HTML 交互版。"></a>
+<a href="https://xhugoliu.github.io/crane/"><img src="assets/CrAnE-construction.gif" width="512" height="512" alt="CrAnE 构造动画：网格与坐标渐入，两片翼面和折线依次成形，辅助标记随后退场。点击打开 HTML 交互版。"></a>
 
-[SVG](assets/CrAnE.svg) · [1024 × 1024 PNG](assets/CrAnE.png) · [交互动画 ↗](https://xhugoliu.github.io/CrAnE/)
+[SVG](assets/CrAnE.svg) · [1024 × 1024 PNG](assets/CrAnE.png) · [交互动画 ↗](https://xhugoliu.github.io/crane/)
 
 </div>
 
