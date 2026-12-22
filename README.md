@@ -30,10 +30,12 @@
 
 <table>
   <tr>
-    <td align="center"><img src="assets/background/GrusGrus.png" width="180" alt="最初的去色灰鹤头像"><br><strong>GrusGrus</strong><br>姿态与留白</td>
-    <td align="center"><img src="assets/background/xhugoliu.png" width="180" alt="由五个方块构成的三色几何 X 头像"><br><strong>acex</strong><br>灰阶与秩序</td>
-    <td align="center"><img src="assets/background/CrAnE-grid.png" width="180" alt="初版 16×16 整数网格 CrAnE 头像"><br><strong>CrAnE (16×16)</strong><br>网格与初形</td>
-    <td align="center"><img src="assets/CrAnE.png" width="180" alt="终稿纯尺规作图 CrAnE 头像"><br><strong>CrAnE</strong><br>尺规与重心</td>
+    <td align="center" valign="top" width="50%"><img src="assets/background/GrusGrus.png" width="220" alt="最初的去色灰鹤头像"><br><strong>GrusGrus</strong><br>姿态与留白</td>
+    <td align="center" valign="top" width="50%"><img src="assets/background/xhugoliu.png" width="220" alt="由五个方块构成的三色几何 X 头像"><br><strong>acex</strong><br>灰阶与秩序</td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="50%"><img src="assets/background/CrAnE-grid.png" width="220" alt="初版 16×16 整数网格 CrAnE 头像"><br><strong>CrAnE (16×16)</strong><br>网格与初形</td>
+    <td align="center" valign="top" width="50%"><img src="assets/CrAnE.png" width="220" alt="终稿纯尺规作图 CrAnE 头像"><br><strong>CrAnE</strong><br>尺规与重心</td>
   </tr>
 </table>
 
@@ -170,10 +172,12 @@ This spelling weaves both the silhouette and the palette into one word, continui
 
 <table>
   <tr>
-    <td align="center"><img src="assets/background/GrusGrus.png" width="180" alt="Original desaturated gray crane avatar"><br><strong>GrusGrus</strong><br>Posture &amp; whitespace</td>
-    <td align="center"><img src="assets/background/xhugoliu.png" width="180" alt="Three-gray geometric X avatar made of five squares"><br><strong>acex</strong><br>Grayscale &amp; order</td>
-    <td align="center"><img src="assets/background/CrAnE-grid.png" width="180" alt="Initial 16×16 integer-grid CrAnE avatar"><br><strong>CrAnE (16×16)</strong><br>Grid &amp; silhouette</td>
-    <td align="center"><img src="assets/CrAnE.png" width="180" alt="Final compass-and-straightedge CrAnE avatar"><br><strong>CrAnE</strong><br>Compass &amp; balance</td>
+    <td align="center" valign="top" width="50%"><img src="assets/background/GrusGrus.png" width="220" alt="Original desaturated gray crane avatar"><br><strong>GrusGrus</strong><br>Posture &amp; whitespace</td>
+    <td align="center" valign="top" width="50%"><img src="assets/background/xhugoliu.png" width="220" alt="Three-gray geometric X avatar made of five squares"><br><strong>acex</strong><br>Grayscale &amp; order</td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="50%"><img src="assets/background/CrAnE-grid.png" width="220" alt="Initial 16×16 integer-grid CrAnE avatar"><br><strong>CrAnE (16×16)</strong><br>Grid &amp; silhouette</td>
+    <td align="center" valign="top" width="50%"><img src="assets/CrAnE.png" width="220" alt="Final compass-and-straightedge CrAnE avatar"><br><strong>CrAnE</strong><br>Compass &amp; balance</td>
   </tr>
 </table>
 
