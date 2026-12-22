@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#eeeeee">
-  <meta name="description" content="三档灰，两片翼，一折线。看 CrAnE 从十六格网格中成形。">
-  <title>CrAnE · 从几何到灰鹤</title>
+  <meta name="description" content="三档灰，两片翼，一折线。看 CrAnE 如何由纯尺规作图成形。">
+  <title>CrAnE · 从尺规到灰鹤</title>
   <style>
     :root { color-scheme: light; --paper: #eee; --ink: #666; --quiet: #777; --a: #aaa; --c: #ccc; --mono: ui-monospace, 'SFMono-Regular', Consolas, monospace; }
     * { box-sizing: border-box; }
@@ -27,15 +27,25 @@
     main { width: 100%; }
     .artwork { position: relative; margin: 12px auto 0; width: min(100%, 640px, 66svh); aspect-ratio: 1; }
     #scene { display: block; width: 100%; height: 100%; overflow: visible; }
-    .grid-line { fill: none; stroke: #aaa; stroke-width: .014; }
-    .grid-line.major { stroke-width: .022; }
-    .grid-label { font-family: var(--mono); font-size: .25px; fill: #888; text-anchor: middle; }
-    .trace { fill: none; stroke: #aaa; stroke-width: .046; stroke-linejoin: miter; stroke-dasharray: 1; }
-    .marker { fill: #eee; stroke: #888; stroke-width: .023; }
-    .marker.core { fill: #aaa; stroke: #eee; stroke-width: .025; }
-    .marker-ring { fill: none; stroke: #aaa; stroke-width: .014; }
-    .point-label { font-family: var(--mono); font-size: .29px; fill: #777; font-weight: 400; }
-    .leader { fill: none; stroke: #aaa; stroke-width: .016; }
+    .frame-line { fill: none; stroke: #bbb; stroke-width: .24; }
+    .guide-circle { fill: none; stroke: #999; stroke-width: .3; }
+    .guide-circle.outer { stroke: #999; stroke-width: .34; }
+    .guide-circle.thales { stroke: #999; stroke-width: .26; stroke-dasharray: 2.2 1.6; }
+    .guide-arc { fill: none; stroke: #777; stroke-width: .32; }
+    .guide-arc.quiet { stroke: #999; stroke-width: .26; }
+    .compass-arm { fill: none; stroke: #888; stroke-width: .24; stroke-dasharray: 1.6 1.4; }
+    .compass-pin { fill: #777; stroke: #eee; stroke-width: .26; }
+    .guide-axis { fill: none; stroke: #aaa; stroke-width: .24; }
+    .guide-ray { fill: none; stroke: #888; stroke-width: .28; }
+    .guide-tick { fill: none; stroke: #bbb; stroke-width: .22; }
+    .right-angle { fill: none; stroke: #888; stroke-width: .26; }
+    .guide-label { font-family: var(--mono); font-size: 3.8px; fill: #888; }
+    .trace { fill: none; stroke: #aaa; stroke-width: .6; stroke-linejoin: miter; }
+    .marker { fill: #eee; stroke: #777; stroke-width: .32; }
+    .marker.core { fill: #aaa; stroke: #eee; stroke-width: .36; }
+    .marker.origin { fill: #888; stroke: #eee; stroke-width: .3; }
+    .marker-ring { fill: none; stroke: #999; stroke-width: .24; }
+    .point-label { font-family: var(--mono); font-size: 4.6px; fill: #777; font-weight: 400; }
     .caption { margin: 0; text-align: center; min-height: 53px; }
     .caption h2 { margin: 0 0 9px; color: #666; font-size: 15px; font-weight: 400; letter-spacing: .16em; }
     .caption p { margin: 0; min-height: 17px; color: var(--quiet); font-size: 11px; letter-spacing: .045em; }
@@ -74,8 +84,8 @@
       .edition { font-size: 9px; }
       .source { font-size: 10px; }
       .artwork { width: 100%; margin-top: 36px; }
-      .point-label { font-size: .43px; }
-      .grid-label { font-size: .32px; }
+      .point-label { font-size: 6.2px; }
+      .guide-label { font-size: 5px; }
       .caption { margin-top: 22px; }
       .caption h2 { font-size: 14px; }
       .caption p { font-size: 10px; }
@@ -106,23 +116,23 @@
 
     <main>
       <div class="artwork">
-        <svg id="scene" viewBox="-1 -1 18 18" role="img" aria-labelledby="scene-title scene-desc">
-          <title id="scene-title">CrAnE 的几何构造</title>
-          <desc id="scene-desc">在十六格网格上标记坐标，依次绘制浅灰翼面、深灰翼面和半格宽的单侧色带，最后移除辅助标记，留下灰鹤。</desc>
+        <svg id="scene" viewBox="-112.5 -112.5 225 225" role="img" aria-labelledby="scene-title scene-desc">
+          <title id="scene-title">CrAnE 的尺规作图构造</title>
+          <desc id="scene-desc">在正方形内切圆中以圆规挥弧截出 60° 十字线与两个同心圆，再以圆规转弧定出等长折线与垂线锚点，绘出两片翼面与单侧色带，最后依“摆脱规矩”先隐去圆弧（规）、再隐去直线（矩），留下灰鹤。</desc>
           <defs>
-            <clipPath id="silhouette"><path d="M0 10L6 10L14 12L16 12L16 16L0 16ZM6 10L12 3L10 11Z"/></clipPath>
+            <clipPath id="silhouette"><path id="clip-path"/></clipPath>
           </defs>
-          <rect id="paper" width="16" height="16" fill="#eee" opacity="0"/>
-          <g id="grid" opacity="0" aria-hidden="true"></g>
+          <rect id="paper" x="-100" y="-100" width="200" height="200" fill="#eee"/>
+          <g id="guides" aria-hidden="true"></g>
           <g id="crane">
-            <polygon id="far-wing" fill="#ccc" points="6,10 5,4 10,11" opacity="0"/>
+            <polygon id="far-wing" fill="#ccc" opacity="0"/>
             <g clip-path="url(#silhouette)">
-              <polygon id="near-wing" fill="#aaa" points="6,10 12,3 10,11" opacity="0"/>
-              <polyline id="band" fill="none" stroke="#aaa" stroke-width="1" points="2,10 6,10 14,12" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" opacity="0"/>
+              <polygon id="near-wing" fill="#aaa" opacity="0"/>
+              <polyline id="band" fill="none" stroke="#aaa" stroke-width="12.5" opacity="0"/>
             </g>
           </g>
-          <path id="far-trace" class="trace" d="M6 10L5 4L10 11Z" pathLength="1" opacity="0" aria-hidden="true"/>
-          <path id="near-trace" class="trace" d="M6 10L12 3L10 11Z" pathLength="1" opacity="0" aria-hidden="true"/>
+          <path id="far-trace" class="trace" opacity="0" aria-hidden="true"/>
+          <path id="near-trace" class="trace" opacity="0" aria-hidden="true"/>
           <g id="points" aria-hidden="true"></g>
         </svg>
       </div>
@@ -145,11 +155,11 @@
           <label class="loop"><input id="loop" type="checkbox" checked><span>循环</span></label>
         </div>
         <label for="scrubber" class="sr-only">动画进度</label>
-        <input class="scrubber" id="scrubber" type="range" min="0" max="14000" step="10" value="0" aria-valuetext="0 秒，共 14 秒">
+        <input class="scrubber" id="scrubber" type="range" min="0" max="23000" step="10" value="0" aria-valuetext="0 秒，共 23 秒">
         <nav class="chapters" aria-label="跳转到构造步骤">
           <button class="chapter" data-chapter="0" type="button"><span class="number">01</span>留白</button>
-          <button class="chapter" data-chapter="1" type="button"><span class="number">02</span>网格</button>
-          <button class="chapter" data-chapter="2" type="button"><span class="number">03</span>坐标</button>
+          <button class="chapter" data-chapter="1" type="button"><span class="number">02</span>圆与轴</button>
+          <button class="chapter" data-chapter="2" type="button"><span class="number">03</span>交点</button>
           <button class="chapter" data-chapter="3" type="button"><span class="number">04</span>翼面</button>
           <button class="chapter" data-chapter="4" type="button"><span class="number">05</span>折线</button>
           <button class="chapter" data-chapter="5" type="button"><span class="number">06</span>成形</button>
@@ -170,12 +180,12 @@
   <script>
     (() => {
       'use strict';
-      const duration = 14000;
+      const duration = 23000;
       const $ = id => document.getElementById(id);
       const ns = 'http://www.w3.org/2000/svg';
       const ease = t => t * t * (3 - 2 * t);
       const ramp = (time, start, end) => ease(Math.min(1, Math.max(0, (time - start) / (end - start))));
-      const opacity = (element, value) => element.setAttribute('opacity', value.toFixed(4));
+      const opacity = (element, value) => element.setAttribute('opacity', Math.max(0, Math.min(1, value)).toFixed(4));
       const make = (tag, attributes, parent, text) => {
         const element = document.createElementNS(ns, tag);
         for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
@@ -183,40 +193,175 @@
         parent.append(element);
         return element;
       };
+      const prepareStroke = (element, exactLength) => {
+        const length = exactLength ?? element.getTotalLength();
+        element.dataset.len = String(length);
+        element.setAttribute('stroke-dasharray', `${length} ${length}`);
+        element.setAttribute('stroke-dashoffset', String(length));
+        return element;
+      };
+      const draw = (element, progress) => {
+        const length = Number(element.dataset.len);
+        element.setAttribute('stroke-dashoffset', (length * (1 - progress)).toFixed(3));
+      };
 
-      const gridLines = [];
-      for (let i = 0; i <= 16; i++) {
-        gridLines.push(make('path', { d: `M${i} 0V16M0 ${i}H16`, class: `grid-line${i % 4 === 0 ? ' major' : ''}` }, $('grid')));
-      }
-      const gridLabels = make('g', {}, $('grid'));
-      for (let i = 0; i <= 16; i += 4) {
-        make('text', { x: i, y: -.32, class: 'grid-label' }, gridLabels, i);
-        make('text', { x: -.43, y: i + .08, class: 'grid-label' }, gridLabels, i);
-      }
+      // Pure compass-and-straightedge geometry (O = (0,0), R = 100, Y downward).
+      const R = 100;
+      const r1 = R / Math.SQRT2;
+      const r2 = r1 / 2;
+      const cos60 = 0.5, sin60 = Math.sqrt(3) / 2;
+      const O = [0, 0];
+      const L = [-R, 0];                     // 9 o'clock compass center for 60°
+      const K11 = [-R * cos60, -R * sin60];  // 11 o'clock on circle R
+      const F = [-r1 * cos60, -r1 * sin60];
+      const M = [ r2 * cos60,  r2 * sin60];
+      const P = [-M[1],        M[0]];
+      const T = [2 * M[0] - P[0], 2 * M[1] - P[1]];
+      const H = [P[0] - R / 2,    P[1]];
+      const N = [T[1], -T[0]];
+      const C = [(P[0] + N[0]) / 2, (P[1] + N[1]) / 2];
+      const rThales = Math.hypot(N[0] - P[0], N[1] - P[1]) / 2;
+      const rOT = Math.hypot(T[0], T[1]);
 
+      const fmt = v => String(Number(v.toFixed(2)) || 0);
+      const pts = list => list.map(p => p.map(fmt).join(',')).join(' ');
+      const polyPath = list => `M${list.map(p => p.map(fmt).join(' ')).join('L')}Z`;
+      const arcPath = (cx, cy, r, a0, a1, sweep = 1) => {
+        const x0 = cx + r * Math.cos(a0), y0 = cy + r * Math.sin(a0);
+        const x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1);
+        const large = Math.abs(a1 - a0) > Math.PI ? 1 : 0;
+        return `M${fmt(x0)} ${fmt(y0)}A${fmt(r)} ${fmt(r)} 0 ${large} ${sweep} ${fmt(x1)} ${fmt(y1)}`;
+      };
+      const aimArm = (line, center, radius, angle) => {
+        line.setAttribute('x2', fmt(center[0] + radius * Math.cos(angle)));
+        line.setAttribute('y2', fmt(center[1] + radius * Math.sin(angle)));
+      };
+
+      // Populate crane shapes from the exact Euclidean construction.
+      const clipPoly = [[-R, H[1]], P, T, [R, T[1]], [R, R], [-R, R]];
+      $('clip-path').setAttribute('d', `${polyPath(clipPoly)}${polyPath([P, N, M])}`);
+      $('far-wing').setAttribute('points', pts([P, F, M]));
+      $('near-wing').setAttribute('points', pts([P, N, M]));
+      $('band').setAttribute('points', pts([H, P, T]));
+      $('far-trace').setAttribute('d', polyPath([P, F, M]));
+      $('near-trace').setAttribute('d', polyPath([P, N, M]));
+      prepareStroke($('band'));
+      prepareStroke($('far-trace'));
+      prepareStroke($('near-trace'));
+
+      // Build compass-and-straightedge guides.
+      const guides = $('guides');
+      const paperFrame = make('rect', { x: -R, y: -R, width: 2 * R, height: 2 * R, class: 'frame-line', opacity: 0 }, guides);
+      const crossTicks = make('path', {
+        d: 'M0 -103.5V-96.5M0 96.5V103.5M-103.5 0H-96.5M96.5 0H103.5',
+        class: 'guide-tick', opacity: 0,
+      }, guides);
+
+      // 1. Inscribed circle R & 60° compass arc from 9 o'clock (-R, 0) sweeping from O through 11 o'clock
+      const circleR = prepareStroke(make('circle', {
+        cx: 0, cy: 0, r: R, class: 'guide-circle outer', transform: 'rotate(-90)', opacity: 0,
+      }, guides), 2 * Math.PI * R);
+      const pinL = make('circle', { cx: L[0], cy: L[1], r: '1.1', class: 'compass-pin', opacity: 0 }, guides);
+      const arm60 = make('line', { x1: L[0], y1: L[1], x2: 0, y2: 0, class: 'compass-arm', opacity: 0 }, guides);
+      const arc60End = -Math.PI * 72 / 180;
+      const compass60 = prepareStroke(make('path', {
+        d: arcPath(L[0], L[1], R, 0, arc60End, 0), class: 'guide-arc', opacity: 0,
+      }, guides));
+      const mark60 = make('g', { opacity: 0 }, guides);
+      make('circle', { cx: fmt(K11[0]), cy: fmt(K11[1]), r: '.9', class: 'marker' }, mark60);
+      make('text', { x: fmt(K11[0] - 4.2), y: fmt(K11[1] - 2.6), class: 'guide-label', 'text-anchor': 'end' }, mark60, '60°');
+
+      // 2. 60° diameter (11-5 o'clock) & perpendicular (2-8 o'clock) + right angle at O
+      const axis1 = prepareStroke(make('path', {
+        d: `M${fmt(-R * cos60)} ${fmt(-R * sin60)}L${fmt(R * cos60)} ${fmt(R * sin60)}`, class: 'guide-axis', opacity: 0,
+      }, guides));
+      const axis2 = prepareStroke(make('path', {
+        d: `M${fmt(R * sin60)} ${fmt(-R * cos60)}L${fmt(-R * sin60)} ${fmt(R * cos60)}`, class: 'guide-axis', opacity: 0,
+      }, guides));
+      const raSize = 5.8;
+      const u5 = [cos60 * raSize, sin60 * raSize];
+      const u8 = [-sin60 * raSize, cos60 * raSize];
+      const rightO = make('path', {
+        d: `M${fmt(u5[0])} ${fmt(u5[1])}L${fmt(u5[0] + u8[0])} ${fmt(u5[1] + u8[1])}L${fmt(u8[0])} ${fmt(u8[1])}`,
+        class: 'right-angle', opacity: 0,
+      }, guides);
+
+      // 3. Inscribed square hint & concentric circles r1 = R/sqrt(2), r2 = r1/2
+      const inSquare = make('rect', { x: fmt(-r1), y: fmt(-r1), width: fmt(2 * r1), height: fmt(2 * r1), class: 'guide-tick', opacity: 0 }, guides);
+      const circleR1 = prepareStroke(make('circle', {
+        cx: 0, cy: 0, r: fmt(r1), class: 'guide-circle', transform: 'rotate(-120)', opacity: 0,
+      }, guides), 2 * Math.PI * r1);
+      const circleR2 = prepareStroke(make('circle', {
+        cx: 0, cy: 0, r: fmt(r2), class: 'guide-circle', transform: 'rotate(150)', opacity: 0,
+      }, guides), 2 * Math.PI * r2);
+
+      // 4. Base segment P->M, compass transfer arcs for T (at M, r=PM), H (at P, r=PM), and N (at M, r=PT=R)
+      const segPM = prepareStroke(make('path', { d: `M${fmt(P[0])} ${fmt(P[1])}L${fmt(M[0])} ${fmt(M[1])}`, class: 'guide-ray', opacity: 0 }, guides));
+      const segMT = prepareStroke(make('path', { d: `M${fmt(M[0])} ${fmt(M[1])}L${fmt(T[0])} ${fmt(T[1])}`, class: 'guide-ray', opacity: 0 }, guides));
+      const segPH = prepareStroke(make('path', { d: `M${fmt(P[0])} ${fmt(P[1])}L${fmt(H[0])} ${fmt(H[1])}`, class: 'guide-ray', opacity: 0 }, guides));
+      const segMN = prepareStroke(make('path', { d: `M${fmt(M[0])} ${fmt(M[1])}L${fmt(N[0])} ${fmt(N[1])}`, class: 'guide-ray', opacity: 0 }, guides));
+
+      const aMP = Math.atan2(P[1] - M[1], P[0] - M[0]);
+      const aMT = Math.atan2(T[1] - M[1], T[0] - M[0]);
+      const armT = make('line', { x1: fmt(M[0]), y1: fmt(M[1]), x2: fmt(P[0]), y2: fmt(P[1]), class: 'compass-arm', opacity: 0 }, guides);
+      const arcT = prepareStroke(make('path', { d: arcPath(M[0], M[1], R / 2, aMP, aMT, 1), class: 'guide-arc', opacity: 0 }, guides));
+
+      const aPM = Math.atan2(M[1] - P[1], M[0] - P[0]);
+      const armH = make('line', { x1: fmt(P[0]), y1: fmt(P[1]), x2: fmt(M[0]), y2: fmt(M[1]), class: 'compass-arm', opacity: 0 }, guides);
+      const arcH = prepareStroke(make('path', { d: arcPath(P[0], P[1], R / 2, aPM, Math.PI, 1), class: 'guide-arc', opacity: 0 }, guides));
+
+      const aMN = Math.atan2(N[1] - M[1], N[0] - M[0]);
+      const aNStart = aMN + 0.48, aNEnd = aMN - 0.32;
+      const armN = make('line', { x1: fmt(M[0]), y1: fmt(M[1]), x2: fmt(N[0]), y2: fmt(N[1]), class: 'compass-arm', opacity: 0 }, guides);
+      const arcN = prepareStroke(make('path', { d: arcPath(M[0], M[1], R, aNStart, aNEnd, 0), class: 'guide-arc', opacity: 0 }, guides));
+
+      // Right-angle marker at M + OT=ON arc + Thales circle on PN
+      const pmUnit = [(P[0] - M[0]) / (R / 2) * raSize, (P[1] - M[1]) / (R / 2) * raSize];
+      const mnUnit = [(N[0] - M[0]) / R * raSize, (N[1] - M[1]) / R * raSize];
+      const rightM = make('path', {
+        d: `M${fmt(M[0] + pmUnit[0])} ${fmt(M[1] + pmUnit[1])}L${fmt(M[0] + pmUnit[0] + mnUnit[0])} ${fmt(M[1] + pmUnit[1] + mnUnit[1])}L${fmt(M[0] + mnUnit[0])} ${fmt(M[1] + mnUnit[1])}`,
+        class: 'right-angle', opacity: 0,
+      }, guides);
+      const arcTON = prepareStroke(make('path', {
+        d: arcPath(0, 0, rOT, Math.atan2(T[1], T[0]), Math.atan2(N[1], N[0]), 0), class: 'guide-arc quiet', opacity: 0,
+      }, guides));
+      const circleThales = make('circle', {
+        cx: fmt(C[0]), cy: fmt(C[1]), r: fmt(rThales), class: 'guide-circle thales', opacity: 0,
+      }, guides);
+
+      // Radius labels placed in clear open regions
+      const radiusLabels = make('g', { opacity: 0 }, guides);
+      make('text', { x: '3', y: '-103.2', class: 'guide-label' }, radiusLabels, 'R');
+      make('text', { x: '-56', y: '57', class: 'guide-label', 'text-anchor': 'end' }, radiusLabels, 'r₁ = R/√2');
+      make('text', { x: '-2', y: '41.5', class: 'guide-label', 'text-anchor': 'middle' }, radiusLabels, 'r₂ = r₁/2');
+
+      // Construction points and labels
+      let pivotRing = null;
       const anchors = [
-        { x: 6, y: 10, label: '(6,10)', lx: 5.66, ly: 10.94, align: 'end', root: true },
-        { x: 5, y: 4, label: '(5,4)', lx: 4.7, ly: 3.89, align: 'end' },
-        { x: 12, y: 3, label: '(12,3)', lx: 12.28, ly: 2.9 },
-        { x: 10, y: 11, label: '(10,11)', lx: 10.35, ly: 11.7 },
-        { x: 2, y: 10, label: '(2,10)', lx: 1.82, ly: 9.58, align: 'middle' },
-        { x: 14, y: 12, label: '(14,12)', lx: 14.25, ly: 12.12 },
-      ].map((point, i) => {
+        { pt: O, label: 'O', lx: 4.5, ly: -4, align: 'start', kind: 'origin', start: 950, end: 15200 },
+        { pt: F, label: 'F', lx: F[0] - 5, ly: F[1] - 3, align: 'end', start: 5300, end: 20550 },
+        { pt: M, label: 'M', lx: M[0] + 4.5, ly: M[1] + 12.5, align: 'start', start: 6150, end: 20700 },
+        { pt: P, label: 'P', lx: P[0] - 4.5, ly: P[1] + 13.5, align: 'end', kind: 'core', start: 6300, end: 20850 },
+        { pt: T, label: 'T', lx: T[0] + 5, ly: T[1] + 2, align: 'start', start: 8250, end: 20450 },
+        { pt: H, label: 'H', lx: H[0] - 1, ly: H[1] - 5.5, align: 'middle', start: 9950, end: 20400 },
+        { pt: N, label: 'N', lx: N[0] + 4.5, ly: N[1] - 2, align: 'start', start: 11500, end: 20500 },
+      ].map(item => {
         const element = make('g', { opacity: 0 }, $('points'));
-        if (point.leader) make('path', { d: point.leader, class: 'leader' }, element);
-        if (point.root) make('circle', { cx: point.x, cy: point.y, r: .16, class: 'marker-ring' }, element);
-        make('circle', { cx: point.x, cy: point.y, r: point.root ? .075 : .065, class: `marker${point.root ? ' core' : ''}` }, element);
-        make('text', { x: point.lx, y: point.ly, class: 'point-label', 'text-anchor': point.align || 'start' }, element, point.label);
-        return { element, start: 1900 + i * 115, end: point.root ? 11100 : 10400 + i * 55 };
+        if (item.kind === 'core') pivotRing = make('circle', { cx: fmt(item.pt[0]), cy: fmt(item.pt[1]), r: '2.4', class: 'marker-ring' }, element);
+        const rDot = item.kind === 'core' ? '1.1' : item.kind === 'origin' ? '0.85' : '0.95';
+        const cls = item.kind ? `marker ${item.kind}` : 'marker';
+        make('circle', { cx: fmt(item.pt[0]), cy: fmt(item.pt[1]), r: rDot, class: cls }, element);
+        make('text', { x: fmt(item.lx), y: fmt(item.ly), class: 'point-label', 'text-anchor': item.align || 'start' }, element, item.label);
+        return { element, start: item.start, end: item.end };
       });
 
       const chapters = [
-        { start: 0, preview: 600, title: '从留白开始', description: '先给一只鹤，留出空间。' },
-        { start: 1050, preview: 1700, title: '十六格，恰好', description: '为每一次伸展，找到尺度。' },
-        { start: 1900, preview: 3000, title: '在这里相遇', description: '以 (6,10) 为支点，记下六个位置。' },
-        { start: 3300, preview: 6900, title: '两片翼，前后展开', description: 'C 在后，A 在前。姿态从三个点中出现。' },
-        { start: 7900, preview: 9000, title: '一折，连成飞行', description: '宽半格的色带，与两片翼面共用一个折角。' },
-        { start: 10000, preview: 14000, title: '让规则隐去', description: '留下三档灰，和一只鹤。' },
+        { start: 0, preview: 800, title: '从留白开始', description: '先给一只鹤，留出空间。' },
+        { start: 1400, preview: 6350, title: '一圆，定出尺度', description: '内切圆 R 挥弧截出 60° 十字线，套出同心圆 r₁、r₂。' },
+        { start: 6600, preview: 12350, title: '挥弧，定出锚点', description: '圆规等长转出 T、H，过 M 作垂线截 R 得 N。' },
+        { start: 12600, preview: 16250, title: '两片翼，前后展开', description: 'C 在后，A 在前。四点共圆于 PN，正交于 M。' },
+        { start: 16400, preview: 18250, title: '一折，连成飞行', description: '三段等长折线，向下铺开 R/16 宽单侧色带。' },
+        { start: 18400, preview: 23000, title: '摆脱规矩', description: '留下三档灰，和一只鹤。' },
       ];
       const chapterButtons = [...document.querySelectorAll('[data-chapter]')];
       const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -227,44 +372,137 @@
 
       function render(value) {
         time = Math.min(duration, Math.max(0, value));
-        const paper = ramp(time, 0, 1050);
-        const shade = Math.round(255 - paper * 17);
-        document.body.style.backgroundColor = `rgb(${shade},${shade},${shade})`;
-        opacity($('paper'), paper);
-        const gridOut = 1 - ramp(time, 10900, 12400);
-        opacity($('grid'), gridOut);
-        gridLines.forEach((line, i) => opacity(line, .46 * ramp(time, 950 + i * 25, 1450 + i * 25)));
-        opacity(gridLabels, ramp(time, 1350, 1850));
-        for (const point of anchors) opacity(point.element, ramp(time, point.start, point.start + 380) * (1 - ramp(time, point.end, point.end + 480)));
+        // Chapter 06: 「摆脱」→「规」(all circles/arcs fade) →「矩」(all straight lines/squares fade)
+        const curveOut = 1 - ramp(time, 19000, 20150);
+        const lineOut = 1 - ramp(time, 20300, 21450);
+        opacity(paperFrame, .55 * ramp(time, 400, 1150) * lineOut);
+        opacity(crossTicks, .7 * ramp(time, 1100, 1650) * lineOut);
 
-        const farDraw = ramp(time, 3300, 4850), farFill = ramp(time, 4570, 5350);
-        const nearDraw = ramp(time, 5500, 7100), nearFill = ramp(time, 6800, 7650);
-        farTrace.setAttribute('stroke-dashoffset', 1 - farDraw);
-        nearTrace.setAttribute('stroke-dashoffset', 1 - nearDraw);
-        opacity(farTrace, (time >= 3300 ? 1 : 0) * (1 - farFill));
-        opacity(nearTrace, (time >= 5500 ? 1 : 0) * (1 - nearFill));
+        // Chapter 02: Circle R -> 60° compass arc from 9 o'clock -> axes -> inscribed square -> r1, r2
+        const cR = ramp(time, 1400, 2450);
+        opacity(circleR, (time >= 1400 ? .68 : 0) * curveOut);
+        draw(circleR, cR);
+
+        const p60 = ramp(time, 2450, 3400);
+        const fade60 = 1 - ramp(time, 4500, 5300);
+        opacity(pinL, ramp(time, 2300, 2500) * fade60 * curveOut);
+        opacity(compass60, (time >= 2450 ? .72 : 0) * fade60 * curveOut);
+        draw(compass60, p60);
+        aimArm(arm60, L, R, arc60End * p60);
+        opacity(arm60, ramp(time, 2380, 2550) * (1 - ramp(time, 3450, 3850)) * fade60);
+        opacity(mark60, ramp(time, 3150, 3450) * fade60 * curveOut);
+
+        const a1 = ramp(time, 3500, 4150), a2 = ramp(time, 3850, 4450);
+        opacity(axis1, (time >= 3500 ? .58 : 0) * lineOut);
+        draw(axis1, a1);
+        opacity(axis2, (time >= 3850 ? .58 : 0) * lineOut);
+        draw(axis2, a2);
+        opacity(rightO, .65 * ramp(time, 4200, 4550) * (1 - ramp(time, 14600, 15600)));
+
+        opacity(inSquare, .42 * ramp(time, 4450, 4850) * (1 - ramp(time, 6600, 7400)));
+        const cR1 = ramp(time, 4650, 5450), cR2 = ramp(time, 5550, 6300);
+        opacity(circleR1, (time >= 4650 ? .62 : 0) * curveOut);
+        draw(circleR1, cR1);
+        opacity(circleR2, (time >= 5550 ? .62 : 0) * curveOut);
+        draw(circleR2, cR2);
+        opacity(radiusLabels, .85 * ramp(time, 5900, 6450) * curveOut);
+
+        // Chapter 03: Base PM -> compass transfer T -> compass transfer H -> perpendicular + compass transfer N
+        const rayOut = 1 - ramp(time, 16400, 17600);
+        const pPM = ramp(time, 6650, 7200);
+        opacity(segPM, (time >= 6650 ? .62 : 0) * rayOut);
+        draw(segPM, pPM);
+
+        // Transfer PM -> MT via compass arc at M
+        const pArcT = ramp(time, 7250, 8250);
+        const dimT = 1 - .65 * ramp(time, 8800, 9500);
+        opacity(arcT, (time >= 7250 ? .72 : 0) * dimT * curveOut);
+        draw(arcT, pArcT);
+        aimArm(armT, M, R / 2, aMP + (aMT - aMP) * pArcT);
+        opacity(armT, ramp(time, 7180, 7350) * (1 - ramp(time, 8350, 8750)));
+        const pMT = ramp(time, 8000, 8550);
+        opacity(segMT, (time >= 8000 ? .62 : 0) * rayOut);
+        draw(segMT, pMT);
+
+        // Transfer PM -> PH via compass arc at P
+        const pArcH = ramp(time, 8850, 9850);
+        const dimH = 1 - .65 * ramp(time, 10450, 11150);
+        opacity(arcH, (time >= 8850 ? .72 : 0) * dimH * curveOut);
+        draw(arcH, pArcH);
+        aimArm(armH, P, R / 2, aPM + (Math.PI - aPM) * pArcH);
+        opacity(armH, ramp(time, 8780, 8950) * (1 - ramp(time, 9950, 10350)));
+        const pPH = ramp(time, 9600, 10150);
+        opacity(segPH, (time >= 9600 ? .62 : 0) * rayOut);
+        draw(segPH, pPH);
+
+        // Perpendicular at M + compass arc (M, R) -> N + OT=ON + Thales circle
+        opacity(rightM, .7 * ramp(time, 10450, 10800) * lineOut);
+        const pMN = ramp(time, 10650, 11400);
+        opacity(segMN, (time >= 10650 ? .62 : 0) * rayOut);
+        draw(segMN, pMN);
+        const pArcN = ramp(time, 11000, 11750);
+        const dimN = 1 - .65 * ramp(time, 12600, 13400);
+        opacity(arcN, (time >= 11000 ? .72 : 0) * dimN * curveOut);
+        draw(arcN, pArcN);
+        aimArm(armN, M, R, aNStart + (aNEnd - aNStart) * pArcN);
+        opacity(armN, ramp(time, 10930, 11100) * (1 - ramp(time, 11850, 12250)));
+
+        const pTON = ramp(time, 11800, 12400);
+        opacity(arcTON, (time >= 11800 ? .45 : 0) * curveOut);
+        draw(arcTON, pTON);
+        opacity(circleThales, .45 * ramp(time, 11950, 12550) * curveOut);
+        if (pivotRing) opacity(pivotRing, curveOut);
+
+        // Anchor points
+        for (const point of anchors) {
+          opacity(point.element, ramp(time, point.start, point.start + 380) * (1 - ramp(time, point.end, point.end + 550)));
+        }
+
+        // Chapter 04 & 05: Wings & ribbon
+        const farDraw = ramp(time, 12650, 14050), farFill = ramp(time, 13750, 14450);
+        const nearDraw = ramp(time, 14550, 15950), nearFill = ramp(time, 15650, 16350);
+        draw(farTrace, farDraw);
+        draw(nearTrace, nearDraw);
+        opacity(farTrace, (time >= 12650 ? 1 : 0) * (1 - farFill));
+        opacity(nearTrace, (time >= 14550 ? 1 : 0) * (1 - nearFill));
         opacity(far, farFill);
         opacity(near, nearFill);
-        const lineDraw = ramp(time, 7900, 9650);
-        opacity(band, time >= 7900 ? 1 : 0);
-        band.setAttribute('stroke-dashoffset', 1 - lineDraw);
+
+        const lineDraw = ramp(time, 16450, 18150);
+        opacity(band, time >= 16450 ? 1 : 0);
+        draw(band, lineDraw);
 
         const index = chapters.findLastIndex(chapter => time >= chapter.start);
-        const isSettled = time >= 12400;
+        const isSettled = time >= 21650;
         if (index !== activeChapter || isSettled !== settled) {
           activeChapter = index;
           settled = isSettled;
-          $('phase-title').textContent = isSettled ? 'CrAnE' : chapters[index].title;
-          $('phase-description').textContent = isSettled ? '三档灰，两片翼，一折线。' : chapters[index].description;
+          if (isSettled) {
+            $('phase-title').textContent = 'CrAnE';
+            $('phase-description').textContent = '三档灰，两片翼，一折线。';
+          } else if (index === 5) {
+            $('phase-title').innerHTML = '摆脱<span id="title-gui" style="opacity:0">规</span><span id="title-ju" style="opacity:0">矩</span>';
+            $('phase-description').textContent = chapters[index].description;
+          } else {
+            $('phase-title').textContent = chapters[index].title;
+            $('phase-description').textContent = chapters[index].description;
+          }
           chapterButtons.forEach((button, i) => {
             if (i === index) button.setAttribute('aria-current', 'step');
             else button.removeAttribute('aria-current');
           });
         }
+        if (index === 5 && !isSettled) {
+          const gui = $('title-gui'), ju = $('title-ju');
+          if (gui && ju) {
+            gui.style.opacity = ramp(time, 18950, 19300).toFixed(4);
+            ju.style.opacity = ramp(time, 20250, 20600).toFixed(4);
+          }
+        }
         $('scene').dataset.stage = String(index + 1);
         range.value = Math.round(time);
         range.style.setProperty('--progress', `${time / duration * 100}%`);
-        range.setAttribute('aria-valuetext', `${(time / 1000).toFixed(1)} 秒，共 14 秒，${chapters[index].title}`);
+        range.setAttribute('aria-valuetext', `${(time / 1000).toFixed(1)} 秒，共 23 秒，${chapters[index].title}`);
       }
 
       function updateControl() {

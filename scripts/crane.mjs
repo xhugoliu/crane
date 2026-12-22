@@ -2,40 +2,89 @@ import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { deflateSync, inflateSync } from 'node:zlib';
 
-// Integer control points: two triangles and the upper edge of a one-sided band.
+// Pure compass-and-straightedge construction inside the unit inscribed circle
+// centered at O = (0, 0) with radius R = 1 (viewBox "-1 -1 2 2", Y downward).
+const R = 1;
+const r1 = R / Math.SQRT2;            // Incircle of the inscribed square.
+const r2 = r1 / 2;                    // Half of r1.
+const cos60 = 0.5;
+const sin60 = Math.sqrt(3) / 2;
+
+// A 60° diameter (11–5 o'clock) and its perpendicular (2–8 o'clock) meet r1 and r2:
+const F = [-r1 * cos60, -r1 * sin60]; // Far wing tip (11 o'clock on r1).
+const M = [ r2 * cos60,  r2 * sin60]; // Shared lower vertex (5 o'clock on r2; F-O-M collinear).
+const P = [-M[1],        M[0]];       // Pivot (8 o'clock on r2; ∠POM = 90°, |PM| = R/2, 15° tilt).
+
+// Three equal R/2 segments form the polyline H → P → M → T:
+const T = [2 * M[0] - P[0], 2 * M[1] - P[1]]; // Tail end (MT = PM = R/2, PT = R).
+const H = [P[0] - R / 2,    P[1]];            // Beak end (horizontal left, PH = R/2).
+
+// Perpendicular to PT at M of length MN = PT = R (identically T rotated 90° CCW around O):
+const N = [T[1], -T[0]];              // Near wing tip (∠PMN = 90°, ∠PFN = 90°, ∠TON = 90°).
+
 const design = {
-  grid: 16,
+  radius: R,
   size: 1024,
   palette: ['#eee', '#ccc', '#aaa'],
+  points: { F, M, P, T, H, N },
   wings: [
-    { color: 1, points: [[6, 10], [5, 4], [10, 11]] },
-    { color: 2, points: [[6, 10], [12, 3], [10, 11]] },
+    { color: 1, points: [P, F, M] },
+    { color: 2, points: [P, N, M] },
   ],
-  line: { color: 2, width: 0.5, points: [[2, 10], [6, 10], [14, 12]] },
+  line: { color: 2, width: R / 16, points: [H, P, T] },
 };
+
 const asset = name => new URL(`../assets/${name}`, import.meta.url);
-const coordinates = points => points.map(point => point.join(',')).join(' ');
+const fmt = value => String(Number(value.toFixed(4)) || 0);
+const coordinates = points => points.map(point => point.map(fmt).join(',')).join(' ');
 const palette = Buffer.from(design.palette.flatMap(color =>
   [...color.slice(1)].map(digit => Number.parseInt(digit + digit, 16))));
+
+function verifyGeometry() {
+  const eps = 1e-12;
+  const near = (actual, expected, message) =>
+    assert.ok(Math.abs(actual - expected) < eps, `${message}: ${actual} vs ${expected}`);
+  const dist = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const dot = (a, b, c) => (a[0] - b[0]) * (c[0] - b[0]) + (a[1] - b[1]) * (c[1] - b[1]);
+  const O = [0, 0];
+
+  near(dist(H, P), R / 2, 'PH = R/2');
+  near(dist(P, M), R / 2, 'PM = R/2');
+  near(dist(M, T), R / 2, 'MT = R/2');
+  near(dist(P, T), R, 'PT = R');
+  near(dist(M, N), R, 'MN = R');
+  near(dist(O, F), r1, 'OF = R/sqrt(2)');
+  near(dist(O, M), r2, 'OM = OF/2');
+  near(dist(O, P), r2, 'OP = OM');
+  near(F[0] + 2 * M[0], 0, 'F-O-M collinear (x)');
+  near(F[1] + 2 * M[1], 0, 'F-O-M collinear (y)');
+  near(dot(P, O, M), 0, '∠POM = 90°');
+  near(dot(P, M, N), 0, '∠PMN = 90°');
+  near(dot(P, F, N), 0, '∠PFN = 90°');
+  near(dot(T, O, N), 0, '∠TON = 90°');
+  near(dist(P, F), dist(F, N), 'PF = FN (isosceles right △PFN)');
+  near(dist(O, T), dist(O, N), 'OT = ON');
+  near(dist(P, F), dist(O, T), 'PF = FN = OT = ON');
+}
 
 function makeSvg() {
   // Clip a doubled stroke to the lower side or the near wing. Including the
   // wing in one continuous clip path allows the paint to overlap internally,
   // avoiding an antialiasing seam along their shared edge.
   const upper = design.line.points;
-  const clip = [[0, upper[0][1]], ...upper.slice(1),
-    [design.grid, upper.at(-1)[1]], [design.grid, design.grid], [0, design.grid]];
-  const path = points => `M${points.map(point => point.join(' ')).join('L')}Z`;
+  const clip = [[-R, upper[0][1]], ...upper.slice(1),
+    [R, upper.at(-1)[1]], [R, R], [-R, R]];
+  const path = points => `M${points.map(point => point.map(fmt).join(' ')).join('L')}Z`;
   const [far, near] = design.wings;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${design.grid} ${design.grid}">\n`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-R} ${-R} ${2 * R} ${2 * R}">\n`
     + '  <defs>\n'
     + `    <clipPath id="silhouette"><path d="${path(clip)}${path(near.points)}"/></clipPath>\n`
     + '  </defs>\n'
-    + `  <rect width="${design.grid}" height="${design.grid}" fill="${design.palette[0]}"/>\n`
+    + `  <rect x="${-R}" y="${-R}" width="${2 * R}" height="${2 * R}" fill="${design.palette[0]}"/>\n`
     + `  <polygon fill="${design.palette[far.color]}" points="${coordinates(far.points)}"/>\n`
     + '  <g clip-path="url(#silhouette)">\n'
     + `    <polygon fill="${design.palette[near.color]}" points="${coordinates(near.points)}"/>\n`
-    + `    <polyline fill="none" stroke="${design.palette[design.line.color]}" stroke-width="${design.line.width * 2}" points="${coordinates(upper)}"/>\n`
+    + `    <polyline fill="none" stroke="${design.palette[design.line.color]}" stroke-width="${fmt(design.line.width * 2)}" points="${coordinates(upper)}"/>\n`
     + '  </g>\n'
     + '</svg>\n';
 }
@@ -70,13 +119,15 @@ function contains(points, x, y) {
 }
 
 function rasterize() {
-  const { size, grid } = design;
+  const { size, radius } = design;
   const shapes = [...design.wings, { color: design.line.color, points: bandOutline(design.line) }];
   // Each row starts with PNG filter type 0, followed by palette indices.
   const rows = Buffer.alloc((size + 1) * size);
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const gx = -radius + (x + 0.5) * (2 * radius) / size;
+    const gy = -radius + (y + 0.5) * (2 * radius) / size;
     for (const shape of shapes) {
-      if (contains(shape.points, (x + 0.5) * grid / size, (y + 0.5) * grid / size)) {
+      if (contains(shape.points, gx, gy)) {
         rows[y * (size + 1) + x + 1] = shape.color;
       }
     }
@@ -155,12 +206,13 @@ if (args.length > 1 || (args.length === 1 && args[0] !== '--check')) {
   console.error('Usage: node scripts/crane.mjs [--check]');
   process.exit(1);
 }
+verifyGeometry();
 const svg = makeSvg();
 const rows = rasterize();
 if (args[0] === '--check') {
   assert.equal(readFileSync(asset('CrAnE.svg'), 'utf8'), svg, 'SVG matches the design');
   verifyPng(readFileSync(asset('CrAnE.png')), rows);
-  console.log('Verified: integer control points, 0.5 one-sided band, 1024 × 1024, three ACE colors, every pixel matches.');
+  console.log('Verified: compass-and-straightedge invariants, R/16 one-sided band, 1024 × 1024, three ACE colors, every pixel matches.');
 } else {
   const png = makePng(rows);
   verifyPng(png, rows);
