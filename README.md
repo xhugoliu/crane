@@ -60,7 +60,7 @@
    - `ℓ₁` 在左上（11 点）交 `r₁` 得 **远翼尖 `F`**，在右下（5 点）交 `r₂` 得 **共享底点 `M`**；
    - `ℓ₂` 在左下（8 点）交 `r₂` 得 **支点 `P`**。
 3. **三等长折线 `H — P — M — T`**：延长 `PM` 一倍（`MT = PM = R / 2`）得 **尾端 `T`**；过 `P` 向左作水平线，截取 `PH = PM`（`= R / 2`）得 **喙端 `H`**。
-4. **垂线定出近翼尖 `N`**：过 `M` 作 `PT` 的垂线，向上截取 **`MN = PT = R`** 得 **近翼尖 `N`**。
+4. **垂线与挥弧定出近翼尖 `N`**：过 `M` 向上作 `PT` 的垂线，再以画布圆心 `O` 为圆心、从 `T` 向上挥弧交垂线，得 **近翼尖 `N`**（天然满足 `OT = ON`、`∠TON = 90°` 与 `MN = PT = R`）。
 5. **铺色与单侧色带**：按下表从底到顶绘制：
 
 | 图层 | 颜色 | 构造 |
@@ -82,7 +82,7 @@
 
 ### 复原口令
 
-> 取一张 E 色方纸，作内切圆 `R` 及 11 点—5 点的 `60°` 十字直径，再套内接正方形的内切圆 `r₁` 及其半圆 `r₂`。十字线在 `r₁` 左上交得 `F`，在 `r₂` 左下与右下交得支点 `P` 与底点 `M`。延长 `PM` 一倍至 `T`，过 `P` 向左水平截等长至 `H`；过 `M` 向上作 `PT` 的等长垂线至 `N`。C 色填 `△PFM`，A 色填 `△PNM`，再以 `H → P → T` 为上边界，向下侧铺开 `R / 16` 宽的 A 色带。
+> 取一张 E 色方纸，作内切圆 `R` 及 11 点—5 点的 `60°` 十字直径，再套内接正方形的内切圆 `r₁` 及其半圆 `r₂`。十字线在 `r₁` 左上交得 `F`，在 `r₂` 左下与右下交得支点 `P` 与底点 `M`。延长 `PM` 一倍至 `T`，过 `P` 向左水平截等长至 `H`；过 `M` 向上作 `PT` 的垂线，再以圆心 `O` 从 `T` 向上挥弧交垂线至 `N`。C 色填 `△PFM`，A 色填 `△PNM`，再以 `H → P → T` 为上边界，向下侧铺开 `R / 16` 宽的 A 色带。
 
 SVG 以画布中心为原点、内切圆半径为单位 `1`（`viewBox="-1 -1 2 2"`），并用裁剪区域保留描边的下半侧同时容纳近侧翼面，让同色部分在内部重叠，避免抗锯齿显示时出现细缝。代码中的描边宽度为 `0.125`（`R / 8`），露在翼面外的实际色带宽度为 **`0.0625`**（`R / 16`）：
 
@@ -202,7 +202,7 @@ Take a square canvas of side `2R`, centered at **`O`**, with inscribed circle **
    - `ℓ₁` meets `r₁` at upper-left (11 o'clock) to give the **far wingtip `F`**, and meets `r₂` at lower-right (5 o'clock) to give the **shared lower vertex `M`**;
    - `ℓ₂` meets `r₂` at lower-left (8 o'clock) to give the **pivot `P`**.
 3. **Three equal segments `H — P — M — T`**: Extend `PM` by its own length (`MT = PM = R / 2`) to obtain the **tail end `T`**; draw horizontally left from `P` by `PH = PM` (`= R / 2`) to obtain the **beak end `H`**.
-4. **Perpendicular for near wingtip `N`**: Erect the perpendicular to `PT` at `M` upward with length **`MN = PT = R`** to obtain the **near wingtip `N`**.
+4. **Perpendicular & arc for near wingtip `N`**: Erect the perpendicular to `PT` upward at `M`, then swing an arc centered at `O` from `T` upward to meet that perpendicular, yielding the **near wingtip `N`** (automatically giving `OT = ON`, `∠TON = 90°`, and `MN = PT = R`).
 5. **Fills & one-sided ribbon**: Draw layers from back to front:
 
 | Layer | Color | Construction |
@@ -224,7 +224,7 @@ Several exact Euclidean invariants fall out automatically:
 
 ### Verbal Recipe
 
-> Take a square of shade E, draw its inscribed circle `R` with a `60°` perpendicular cross (11–5 and 2–8 o'clock), then draw the incircle `r₁` of its inscribed square and the half-circle `r₂`. The cross meets `r₁` upper-left at `F`, and meets `r₂` lower-left and lower-right at pivot `P` and base `M`. Extend `PM` by its own length to `T`, and step horizontally left from `P` by the same length to `H`; at `M`, raise a perpendicular of length `PT` to `N`. Fill `△PFM` with C, `△PNM` with A, and extend a ribbon of width `R / 16` in shade A downward from `H → P → T`.
+> Take a square of shade E, draw its inscribed circle `R` with a `60°` perpendicular cross (11–5 and 2–8 o'clock), then draw the incircle `r₁` of its inscribed square and the half-circle `r₂`. The cross meets `r₁` upper-left at `F`, and meets `r₂` lower-left and lower-right at pivot `P` and base `M`. Extend `PM` by its own length to `T`, and step horizontally left from `P` by the same length to `H`; at `M`, raise a perpendicular to `PT`, then swing an arc centered at `O` from `T` upward to meet it at `N`. Fill `△PFM` with C, `△PNM` with A, and extend a ribbon of width `R / 16` in shade A downward from `H → P → T`.
 
 The SVG centers the unit inscribed circle at `(0, 0)` (`viewBox="-1 -1 2 2"`) and uses a clip path to keep the lower half of the stroke while including the near wing, overlapping same-colored shapes internally so anti-aliasing never exposes hairlines. The stroke width in markup is `0.125` (`R / 8`), yielding an exposed ribbon width of **`0.0625`** (`R / 16`):
 

@@ -310,21 +310,18 @@
       const armH = make('line', { x1: fmt(P[0]), y1: fmt(P[1]), x2: fmt(M[0]), y2: fmt(M[1]), class: 'compass-arm', opacity: 0 }, guides);
       const arcH = prepareStroke(make('path', { d: arcPath(P[0], P[1], R / 2, aPM, Math.PI, 1), class: 'guide-arc', opacity: 0 }, guides));
 
-      const aMN = Math.atan2(N[1] - M[1], N[0] - M[0]);
-      const aNStart = aMN + 0.48, aNEnd = aMN - 0.32;
-      const armN = make('line', { x1: fmt(M[0]), y1: fmt(M[1]), x2: fmt(N[0]), y2: fmt(N[1]), class: 'compass-arm', opacity: 0 }, guides);
-      const arcN = prepareStroke(make('path', { d: arcPath(M[0], M[1], R, aNStart, aNEnd, 0), class: 'guide-arc', opacity: 0 }, guides));
+      const angT = Math.atan2(T[1], T[0]);
+      const angN = Math.atan2(N[1], N[0]);
+      const armN = make('line', { x1: 0, y1: 0, x2: fmt(T[0]), y2: fmt(T[1]), class: 'compass-arm', opacity: 0 }, guides);
+      const arcN = prepareStroke(make('path', { d: arcPath(0, 0, rOT, angT, angN, 0), class: 'guide-arc', opacity: 0 }, guides));
 
-      // Right-angle marker at M + OT=ON arc + Thales circle on PN
+      // Right-angle marker at M + Thales circle on PN
       const pmUnit = [(P[0] - M[0]) / (R / 2) * raSize, (P[1] - M[1]) / (R / 2) * raSize];
       const mnUnit = [(N[0] - M[0]) / R * raSize, (N[1] - M[1]) / R * raSize];
       const rightM = make('path', {
         d: `M${fmt(M[0] + pmUnit[0])} ${fmt(M[1] + pmUnit[1])}L${fmt(M[0] + pmUnit[0] + mnUnit[0])} ${fmt(M[1] + pmUnit[1] + mnUnit[1])}L${fmt(M[0] + mnUnit[0])} ${fmt(M[1] + mnUnit[1])}`,
         class: 'right-angle', opacity: 0,
       }, guides);
-      const arcTON = prepareStroke(make('path', {
-        d: arcPath(0, 0, rOT, Math.atan2(T[1], T[0]), Math.atan2(N[1], N[0]), 0), class: 'guide-arc quiet', opacity: 0,
-      }, guides));
       const circleThales = make('circle', {
         cx: fmt(C[0]), cy: fmt(C[1]), r: fmt(rThales), class: 'guide-circle thales', opacity: 0,
       }, guides);
@@ -344,7 +341,7 @@
         { pt: P, label: 'P', lx: P[0] - 4.5, ly: P[1] + 13.5, align: 'end', kind: 'core', start: 6300, end: 20850 },
         { pt: T, label: 'T', lx: T[0] + 5, ly: T[1] + 2, align: 'start', start: 8250, end: 20450 },
         { pt: H, label: 'H', lx: H[0] - 1, ly: H[1] - 5.5, align: 'middle', start: 9950, end: 20400 },
-        { pt: N, label: 'N', lx: N[0] + 4.5, ly: N[1] - 2, align: 'start', start: 11500, end: 20500 },
+        { pt: N, label: 'N', lx: N[0] + 4.5, ly: N[1] - 2, align: 'start', start: 11750, end: 20500 },
       ].map(item => {
         const element = make('g', { opacity: 0 }, $('points'));
         if (item.kind === 'core') pivotRing = make('circle', { cx: fmt(item.pt[0]), cy: fmt(item.pt[1]), r: '2.4', class: 'marker-ring' }, element);
@@ -358,7 +355,7 @@
       const chapters = [
         { start: 0, preview: 800, title: '先留一方白', description: '先给一只鹤，留出空间。' },
         { start: 1400, preview: 6350, title: '以圆定尺度', description: '内切圆 R 挥弧截出 60° 十字线，套出同心圆 r₁、r₂。' },
-        { start: 6600, preview: 12350, title: '挥弧落锚点', description: '圆规等长转出 T、H，过 M 作垂线截 R 得 N。' },
+        { start: 6600, preview: 12350, title: '挥弧落锚点', description: '圆规等长转出 T、H，绕 O 从 T 挥弧交垂线得 N。' },
         { start: 12600, preview: 16250, title: '双翼次第开', description: 'C 在后，A 在前。四点共圆于 PN，正交于 M。' },
         { start: 16400, preview: 18250, title: '一折成飞势', description: '三段等长折线，向下铺开 R/16 宽单侧色带。' },
         { start: 18400, preview: 23000, title: '脱规亦脱矩', description: '留下三档灰，和一只鹤。' },
@@ -435,22 +432,18 @@
         opacity(segPH, (time >= 9600 ? .62 : 0) * rayOut);
         draw(segPH, pPH);
 
-        // Perpendicular at M + compass arc (M, R) -> N + OT=ON + Thales circle
+        // Perpendicular at M + compass arc centered at O from T to N + Thales circle
         opacity(rightM, .7 * ramp(time, 10450, 10800) * lineOut);
-        const pMN = ramp(time, 10650, 11400);
-        opacity(segMN, (time >= 10650 ? .62 : 0) * rayOut);
+        const pMN = ramp(time, 10600, 11350);
+        opacity(segMN, (time >= 10600 ? .62 : 0) * rayOut);
         draw(segMN, pMN);
-        const pArcN = ramp(time, 11000, 11750);
+        const pArcN = ramp(time, 11050, 11950);
         const dimN = 1 - .65 * ramp(time, 12600, 13400);
-        opacity(arcN, (time >= 11000 ? .72 : 0) * dimN * curveOut);
+        opacity(arcN, (time >= 11050 ? .72 : 0) * dimN * curveOut);
         draw(arcN, pArcN);
-        aimArm(armN, M, R, aNStart + (aNEnd - aNStart) * pArcN);
-        opacity(armN, ramp(time, 10930, 11100) * (1 - ramp(time, 11850, 12250)));
-
-        const pTON = ramp(time, 11800, 12400);
-        opacity(arcTON, (time >= 11800 ? .45 : 0) * curveOut);
-        draw(arcTON, pTON);
-        opacity(circleThales, .45 * ramp(time, 11950, 12550) * curveOut);
+        aimArm(armN, O, rOT, angT + (angN - angT) * pArcN);
+        opacity(armN, ramp(time, 10980, 11150) * (1 - ramp(time, 12000, 12350)));
+        opacity(circleThales, .45 * ramp(time, 12050, 12550) * curveOut);
         if (pivotRing) opacity(pivotRing, curveOut);
 
         // Anchor points
