@@ -4,7 +4,7 @@
 
 # CrAnE
 
-**简体中文** · [English](#en)
+<p align="center"><a href="#en">English</a></p>
 
 **三档灰，两片翼，一折线。**
 
@@ -125,7 +125,7 @@ scripts/
 
 # CrAnE
 
-[简体中文](#zh) · **English**
+<p align="center"><a href="#zh">简体中文</a></p>
 
 **Three grays, two wings, one polyline.**
 
