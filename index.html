@@ -263,7 +263,7 @@
       }, guides), 2 * Math.PI * R);
       const pinL = make('circle', { cx: L[0], cy: L[1], r: '1.1', class: 'compass-pin', opacity: 0 }, guides);
       const arm60 = make('line', { x1: L[0], y1: L[1], x2: 0, y2: 0, class: 'compass-arm', opacity: 0 }, guides);
-      const arc60End = -Math.PI * 72 / 180;
+      const arc60End = -Math.PI / 3;
       const compass60 = prepareStroke(make('path', {
         d: arcPath(L[0], L[1], R, 0, arc60End, 0), class: 'guide-arc', opacity: 0,
       }, guides));
