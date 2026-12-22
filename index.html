@@ -118,7 +118,7 @@
       <div class="artwork">
         <svg id="scene" viewBox="-112.5 -112.5 225 225" role="img" aria-labelledby="scene-title scene-desc">
           <title id="scene-title">CrAnE 的尺规作图构造</title>
-          <desc id="scene-desc">在正方形内切圆中以圆规挥弧截出 60° 十字线与两个同心圆，再以圆规转弧定出等长折线与垂线锚点，绘出两片翼面与单侧色带，最后依“摆脱规矩”先隐去圆弧（规）、再隐去直线（矩），留下灰鹤。</desc>
+          <desc id="scene-desc">在正方形内切圆中以圆规挥弧截出 60° 十字线与两个同心圆，再以圆规转弧定出等长折线与垂线锚点，绘出两片翼面与单侧色带，最后依“脱规亦脱矩”先隐去圆弧（规）、再隐去直线（矩），留下灰鹤。</desc>
           <defs>
             <clipPath id="silhouette"><path id="clip-path"/></clipPath>
           </defs>
@@ -138,7 +138,7 @@
       </div>
       <noscript><img class="fallback" src="assets/CrAnE.svg" alt="CrAnE 几何灰鹤。启用 JavaScript 可以播放构造动画。"></noscript>
       <div class="caption" aria-live="polite" aria-atomic="true">
-        <h2 id="phase-title">从留白开始</h2>
+        <h2 id="phase-title">先留一方白</h2>
         <p id="phase-description">先给一只鹤，留出空间。</p>
       </div>
 
@@ -158,7 +158,7 @@
         <input class="scrubber" id="scrubber" type="range" min="0" max="23000" step="10" value="0" aria-valuetext="0 秒，共 23 秒">
         <nav class="chapters" aria-label="跳转到构造步骤">
           <button class="chapter" data-chapter="0" type="button"><span class="number">01</span>留白</button>
-          <button class="chapter" data-chapter="1" type="button"><span class="number">02</span>圆与轴</button>
+          <button class="chapter" data-chapter="1" type="button"><span class="number">02</span>圆轴</button>
           <button class="chapter" data-chapter="2" type="button"><span class="number">03</span>交点</button>
           <button class="chapter" data-chapter="3" type="button"><span class="number">04</span>翼面</button>
           <button class="chapter" data-chapter="4" type="button"><span class="number">05</span>折线</button>
@@ -356,12 +356,12 @@
       });
 
       const chapters = [
-        { start: 0, preview: 800, title: '从留白开始', description: '先给一只鹤，留出空间。' },
-        { start: 1400, preview: 6350, title: '一圆，定出尺度', description: '内切圆 R 挥弧截出 60° 十字线，套出同心圆 r₁、r₂。' },
-        { start: 6600, preview: 12350, title: '挥弧，定出锚点', description: '圆规等长转出 T、H，过 M 作垂线截 R 得 N。' },
-        { start: 12600, preview: 16250, title: '两片翼，前后展开', description: 'C 在后，A 在前。四点共圆于 PN，正交于 M。' },
-        { start: 16400, preview: 18250, title: '一折，连成飞行', description: '三段等长折线，向下铺开 R/16 宽单侧色带。' },
-        { start: 18400, preview: 23000, title: '摆脱规矩', description: '留下三档灰，和一只鹤。' },
+        { start: 0, preview: 800, title: '先留一方白', description: '先给一只鹤，留出空间。' },
+        { start: 1400, preview: 6350, title: '以圆定尺度', description: '内切圆 R 挥弧截出 60° 十字线，套出同心圆 r₁、r₂。' },
+        { start: 6600, preview: 12350, title: '挥弧落锚点', description: '圆规等长转出 T、H，过 M 作垂线截 R 得 N。' },
+        { start: 12600, preview: 16250, title: '双翼次第开', description: 'C 在后，A 在前。四点共圆于 PN，正交于 M。' },
+        { start: 16400, preview: 18250, title: '一折成飞势', description: '三段等长折线，向下铺开 R/16 宽单侧色带。' },
+        { start: 18400, preview: 23000, title: '脱规亦脱矩', description: '留下三档灰，和一只鹤。' },
       ];
       const chapterButtons = [...document.querySelectorAll('[data-chapter]')];
       const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -372,7 +372,7 @@
 
       function render(value) {
         time = Math.min(duration, Math.max(0, value));
-        // Chapter 06: 「摆脱」→「规」(all circles/arcs fade) →「矩」(all straight lines/squares fade)
+        // Chapter 06: 「脱规」(all circles/arcs fade) →「亦脱矩」(all straight lines/squares fade)
         const curveOut = 1 - ramp(time, 19000, 20150);
         const lineOut = 1 - ramp(time, 20300, 21450);
         opacity(paperFrame, .55 * ramp(time, 400, 1150) * lineOut);
@@ -481,7 +481,7 @@
             $('phase-title').textContent = 'CrAnE';
             $('phase-description').textContent = '三档灰，两片翼，一折线。';
           } else if (index === 5) {
-            $('phase-title').innerHTML = '摆脱<span id="title-gui" style="opacity:0">规</span><span id="title-ju" style="opacity:0">矩</span>';
+            $('phase-title').innerHTML = '脱规<span id="title-ju" style="opacity:0">亦脱矩</span>';
             $('phase-description').textContent = chapters[index].description;
           } else {
             $('phase-title').textContent = chapters[index].title;
@@ -493,11 +493,8 @@
           });
         }
         if (index === 5 && !isSettled) {
-          const gui = $('title-gui'), ju = $('title-ju');
-          if (gui && ju) {
-            gui.style.opacity = ramp(time, 18950, 19300).toFixed(4);
-            ju.style.opacity = ramp(time, 20250, 20600).toFixed(4);
-          }
+          const ju = $('title-ju');
+          if (ju) ju.style.opacity = ramp(time, 20200, 20550).toFixed(4);
         }
         $('scene').dataset.stage = String(index + 1);
         range.value = Math.round(time);
