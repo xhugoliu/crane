@@ -1,6 +1,10 @@
+<a id="zh"></a>
+
 <div align="center">
 
 # CrAnE
+
+**简体中文** · [English](#en)
 
 **三档灰，两片翼，一折线。**
 
@@ -108,3 +112,128 @@ scripts/
 ```
 
 `CrAnE.svg` 与 `CrAnE.png` 是当前定稿，`CrAnE-construction.gif` 用于动画展示；`background/` 保存设计背景参考。
+
+## 许可证
+
+[MIT](./LICENSE)
+
+---
+
+<a id="en"></a>
+
+<div align="center">
+
+# CrAnE
+
+[简体中文](#zh) · **English**
+
+**Three grays, two wings, one polyline.**
+
+<a href="https://xhugoliu.github.io/crane/"><img src="assets/CrAnE-construction.gif" width="512" height="512" alt="CrAnE construction animation: grid and coordinates fade in, two wings and the polyline take shape, and guides fade out. Click to open the interactive HTML version."></a>
+
+[SVG](assets/CrAnE.svg) · [1024 × 1024 PNG](assets/CrAnE.png) · [Interactive Animation ↗](https://xhugoliu.github.io/crane/)
+
+</div>
+
+## What's in the Name
+
+**CrAnE** is pronounced *crane*. The uppercase letters **C, A, E** encode the three grayscale shades of the image:
+
+| Letter | Hex | Role |
+| :---: | :---: | --- |
+| **C** | `#CCCCCC` | Far wing |
+| **A** | `#AAAAAA` | Near wing and polyline |
+| **E** | `#EEEEEE` | Background and whitespace |
+
+This spelling weaves both the silhouette and the palette into one word, continuing the grayscale-letter naming convention from [acex](https://github.com/xhugoliu/acex).
+
+## From Gray Crane to CrAnE
+
+<table>
+  <tr>
+    <td align="center"><img src="assets/background/GrusGrus.png" width="220" alt="Original desaturated gray crane avatar"><br><strong>GrusGrus</strong><br>Posture &amp; whitespace</td>
+    <td align="center"><img src="assets/background/xhugoliu.png" width="220" alt="Three-gray geometric X avatar made of five squares"><br><strong>acex</strong><br>Grayscale &amp; order</td>
+    <td align="center"><img src="assets/CrAnE.png" width="220" alt="Final CrAnE geometric crane avatar"><br><strong>CrAnE</strong><br>Form &amp; rules</td>
+  </tr>
+</table>
+
+It started with an avatar used for years: a desaturated gray crane (*GrusGrus*) gliding across generous whitespace with a touch of ink-wash atmosphere. Later, the avatar became a three-shade geometric X formed from five squares.
+
+CrAnE keeps the crane's flight posture while inheriting the restraint of the geometric X. Feathers, eyes, and beak recede until only two wing planes and a line stretching forward and angling down behind remain. Every triangle vertex and polyline control point sits on an integer grid, so the entire construction fits in a short paragraph.
+
+## Geometric Definition
+
+The coordinate system is **16 × 16**, with `(0,0)` at the top-left, X pointing right, and Y pointing down. Layers are drawn top to bottom as follows:
+
+| Layer | Color | Construction |
+| --- | --- | --- |
+| Background | E | Square covering the full canvas |
+| Far wing | C | Triangle `(6,10) → (5,4) → (10,11)` |
+| Near wing | A | Triangle `(6,10) → (12,3) → (10,11)` |
+| Polyline ribbon | A | Top edge `(2,10) → (6,10) → (14,12)`, expanding downward by width `0.5` |
+
+Triangles are closed and solid-filled. The polyline defines the ribbon's **visible top edge**, with width measured perpendicular to each segment and expanded strictly downward; end caps are flat (`butt`) and the bend uses a sharp miter join. The bottom edge follows from the width rule with no extra coordinates to memorize.
+
+- Both wings and the ribbon's top edge meet at **`(6,10)`**, where the visible contours converge.
+- Both wings also share **`(10,11)`**, so the C wing needs no independent lower-right control point.
+- The top edge runs **4 units** right, then **8 units** right and **2 units** down.
+- The near wing's lower vertex **`(10,11)`** is the midpoint of the angled segment, and its lower edge lies along the ribbon's top boundary.
+- The near wing overlaps part of the far wing; the ribbon is drawn last.
+- In the PNG, each grid unit equals **64 pixels**, so the ribbon's perpendicular width is **32 pixels**.
+
+### Verbal Recipe
+
+> Take a 16-by-16 square of shade E with `(6,10)` as the pivot. Connect the C wing to `(5,4)` and `(10,11)`, and the A wing to `(12,3)` and `(10,11)`. Run a horizontal segment from `(2,10)` to the pivot and continue to `(14,12)`; using this polyline as the upper edge, extend a half-unit ribbon of shade A downward.
+
+The SVG uses an integer-coordinate clip path to keep the lower half of the stroke while including the near wing, overlapping same-colored shapes internally so anti-aliasing never exposes hairlines. The stroke width in markup is `1`, yielding an exposed ribbon width of **`0.5`**:
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <defs>
+    <clipPath id="silhouette"><path d="M0 10L6 10L14 12L16 12L16 16L0 16ZM6 10L12 3L10 11Z"/></clipPath>
+  </defs>
+  <rect width="16" height="16" fill="#eee"/>
+  <polygon fill="#ccc" points="6,10 5,4 10,11"/>
+  <g clip-path="url(#silhouette)">
+    <polygon fill="#aaa" points="6,10 12,3 10,11"/>
+    <polyline fill="none" stroke="#aaa" stroke-width="1" points="2,10 6,10 14,12"/>
+  </g>
+</svg>
+```
+
+## Reproduction & Verification
+
+Requires **Node.js 22 or newer** with zero third-party dependencies and no package installation.
+
+```sh
+npm run check  # Read-only verification of finalized assets
+npm run build  # Regenerate both assets from the geometric definition
+```
+
+`scripts/crane.mjs` holds the canvas size, palette, control points, and ribbon width in one place. The SVG expresses the one-sided ribbon through clipping; the PNG derives the equivalent ribbon polygon from the same control points and samples pixel centers. Triangles and ribbon are solid-filled with no anti-aliasing. The PNG uses a 3-color indexed palette whose pixels are strictly `#AAA`, `#CCC`, and `#EEE` with no alpha channel.
+
+Verification checks the SVG structure plus the PNG's dimensions, palette, data integrity, and every pixel; compression byte differences are never mistaken for visual changes. Because browsers typically anti-alias SVGs, use the PNG whenever exact 3-color pixels are required.
+
+On every push and Pull Request, GitHub Actions validates the assets, rebuilds them, and confirms the generated output matches the checked-in files.
+
+## Files
+
+```text
+index.html            Standalone construction animation
+assets/
+  CrAnE.svg          Final vector asset
+  CrAnE.png          Final 1024 × 1024 three-color raster asset
+  CrAnE-construction.gif  Embedded README construction animation, 640 × 640
+  background/
+    GrusGrus.png     Original desaturated gray crane avatar
+    xhugoliu.png     acex geometric X avatar
+scripts/
+  crane.mjs          Geometry definition, build, and verification
+  preview.mjs        Local animation preview server
+```
+
+`CrAnE.svg` and `CrAnE.png` are the finalized assets, `CrAnE-construction.gif` is used for README previews, and `background/` preserves visual design references.
+
+## License
+
+[MIT](./LICENSE)
