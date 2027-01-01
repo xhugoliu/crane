@@ -1,12 +1,21 @@
 <a id="zh"></a>
 
+<h1 align="center">CrAnE</h1>
+
+<p align="center">
+  <strong>三档灰，两片翼，一折线</strong>——纯尺规作图构造的几何灰鹤徽标<br />
+  <sub><code>#CCCCCC</code> / <code>#AAAAAA</code> / <code>#EEEEEE</code> · 尺规几何定义 · SVG / PNG 生成 · 在线交互构造动画</sub>
+</p>
+
+<p align="center">
+  <strong>简体中文</strong> · <a href="#en">English</a>
+  &nbsp;&nbsp;|&nbsp;&nbsp;
+  <code>Geometry</code> · <code>SVG</code> · <code>HTML</code> · <code>MIT</code>
+</p>
+
+---
+
 <div align="center">
-
-# CrAnE
-
-<p align="center"><a href="#en">English</a></p>
-
-**三档灰，两片翼，一折线。**
 
 <a href="https://xhugoliu.github.io/crane/"><img src="assets/CrAnE-construction.gif" width="512" height="512" alt="CrAnE 尺规构造动画：内切圆、60° 十字线与同心圆渐入，交点、翼面与折线依次成形，尺规辅助线随后退场。点击打开 HTML 交互版。"></a>
 
@@ -142,13 +151,22 @@ scripts/
 
 <a id="en"></a>
 
+<h1 align="center">CrAnE</h1>
+
+<p align="center">
+  <strong>Three grays, two wings, one polyline</strong> — a geometric crane emblem built purely with compass and straightedge<br />
+  <sub><code>#CCCCCC</code> / <code>#AAAAAA</code> / <code>#EEEEEE</code> · Exact Euclidean Definition · SVG &amp; PNG Assets · Interactive Animation</sub>
+</p>
+
+<p align="center">
+  <a href="#zh">简体中文</a> · <strong>English</strong>
+  &nbsp;&nbsp;|&nbsp;&nbsp;
+  <code>Geometry</code> · <code>SVG</code> · <code>HTML</code> · <code>MIT</code>
+</p>
+
+---
+
 <div align="center">
-
-# CrAnE
-
-<p align="center"><a href="#zh">简体中文</a></p>
-
-**Three grays, two wings, one polyline.**
 
 <a href="https://xhugoliu.github.io/crane/"><img src="assets/CrAnE-construction.gif" width="512" height="512" alt="CrAnE compass-and-straightedge construction animation: the inscribed circle, 60° axes, and concentric circles appear; intersections, two wings, and the polyline take shape; construction guides then fade away. Click to open the interactive HTML version."></a>
 
